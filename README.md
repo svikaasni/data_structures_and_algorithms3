@@ -61,3 +61,88 @@ This problem demonstrates how greedy techniques and pointer-based state tracking
 
 ## LeetCode
 [3983 – Subsequence After One Replacement](https://leetcode.com/problems/subsequence-after-one-replacement/)
+
+
+---
+
+
+LeetCode 3738 – Longest Non-Decreasing Subarray After Replacing at Most One Element
+
+Problem
+
+Given an integer array "nums", find the maximum length of a contiguous non-decreasing subarray after replacing at most one element with any integer.
+
+A subarray is non-decreasing if:
+
+"nums[i] >= nums[i - 1]"
+
+Approach: Prefix and Suffix Dynamic Programming
+
+Use two auxiliary arrays:
+
+- "left[i]": Length of the longest non-decreasing subarray ending at index "i".
+- "right[i]": Length of the longest non-decreasing subarray starting at index "i".
+
+Algorithm
+
+1. Initialize both arrays with "1".
+2. Traverse from left to right to calculate prefix lengths.
+3. Traverse from right to left to calculate suffix lengths.
+4. Consider replacing each element.
+5. Check whether the elements on both sides can be connected.
+6. Update the maximum possible subarray length.
+7. Return the maximum length.
+
+Python 3 Solution
+
+class Solution:
+    def longestSubarray(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        left = [1] * n
+        right = [1] * n
+
+        for i in range(1, n):
+            if nums[i] >= nums[i - 1]:
+                left[i] = left[i - 1] + 1
+
+        for i in range(n - 2, -1, -1):
+            if nums[i] <= nums[i + 1]:
+                right[i] = right[i + 1] + 1
+
+        ans = max(left)
+
+        for i in range(n):
+            a = left[i - 1] if i > 0 else 0
+            b = right[i + 1] if i < n - 1 else 0
+
+            if i > 0 and i < n - 1 and nums[i - 1] > nums[i + 1]:
+                ans = max(ans, a + 1, b + 1)
+            else:
+                ans = max(ans, a + b + 1)
+
+        return ans
+
+Complexity Analysis
+
+Complexity| Value
+Time Complexity| O(n)
+Space Complexity| O(n)
+
+- Time: Two DP traversals and one replacement evaluation traversal.
+- Space: Two auxiliary arrays of size "n".
+
+Key Concepts
+
+- Dynamic Programming
+- Prefix and Suffix Arrays
+- Non-Decreasing Subarrays
+- Array Traversal
+- Boundary Condition Handling
+
+Key Takeaway
+
+Precomputing non-decreasing subarray lengths from both directions allows us to efficiently evaluate the effect of replacing each element without repeatedly traversing the array.
+
+Time Complexity: O(n)
+Space Complexity: O(n)
