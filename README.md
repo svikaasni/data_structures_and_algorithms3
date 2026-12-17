@@ -146,3 +146,115 @@ Precomputing non-decreasing subarray lengths from both directions allows us to e
 
 Time Complexity: O(n)
 Space Complexity: O(n)
+
+
+---
+
+LeetCode 3872 – Longest Arithmetic Sequence After Changing At Most One Element
+
+Problem Statement
+
+Given an integer array "nums", find the maximum length of a contiguous arithmetic subarray after changing at most one element.
+
+An arithmetic subarray is a contiguous sequence in which the difference between every pair of consecutive elements is constant.
+
+Approach: Dynamic Programming
+
+Use two arrays to track arithmetic subarray lengths:
+
+- "left[i]": Length of the longest arithmetic subarray ending at index "i".
+- "right[i]": Length of the longest arithmetic subarray starting at index "i".
+
+Algorithm
+
+1. Calculate the longest arithmetic subarray ending at each index.
+2. Calculate the longest arithmetic subarray starting at each index.
+3. Iterate through each middle element as the possible element to replace.
+4. Check whether the left and right sequences can be extended or joined.
+5. If the difference between the neighboring elements is divisible by 2, calculate the required replacement value.
+6. Update the maximum length.
+
+Python Solution
+
+class Solution:
+    def longestArithmetic(self, nums: List[int]) -> int:
+        n = len(nums)
+
+        left = [1] + [2] * (n - 1)
+
+        for i in range(2, n):
+            if nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]:
+                left[i] = left[i - 1] + 1
+
+        right = [2] * (n - 1) + [1]
+
+        for i in range(n - 3, -1, -1):
+            if nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]:
+                right[i] = right[i + 1] + 1
+
+        ans = max(left[n - 2], right[1]) + 1
+
+        for i in range(1, n - 1):
+            diff, rem = divmod(
+                nums[i + 1] - nums[i - 1], 2
+            )
+
+            curr = max(left[i - 1], right[i + 1]) + 1
+
+            if rem == 0:
+                a = 1
+                b = 1
+
+                if i > 1 and nums[i - 1] - nums[i - 2] == diff:
+                    a = left[i - 1]
+
+                if i + 2 < n and nums[i + 2] - nums[i + 1] == diff:
+                    b = right[i + 1]
+
+                curr = max(curr, a + b + 1)
+
+            ans = max(ans, curr)
+
+        return ans
+
+Complexity Analysis
+
+Complexity| Value
+Time Complexity| O(n)
+Space Complexity| O(n)
+
+- Time: Two preprocessing passes and one iteration over the array.
+- Space: Two auxiliary arrays of size "n".
+
+Key Concepts
+
+- Dynamic Programming
+- Array Traversal
+- Arithmetic Sequences
+- Prefix and Suffix Processing
+- Optimization
+
+Example
+
+Input:
+
+nums = [9, 7, 5, 10, 1]
+
+Modification:
+
+Replace 10 with 3
+
+Output:
+
+5
+
+Explanation:
+The modified array becomes "[9, 7, 5, 3, 1]", which forms an arithmetic sequence with a common difference of "-2".
+
+Difficulty
+
+Medium
+
+Platform
+
+LeetCode – Problem 3872
